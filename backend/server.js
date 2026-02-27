@@ -11,6 +11,7 @@ const http = require('http');
 const { Server } = require('socket.io');
 const cors = require('cors');
 const path = require('path');
+const { initializeFiles } = require('./utils/fileStorage');
 
 // ──────────────────────────────────────────────────────────────
 // 1. Initialize Express App & HTTP Server
@@ -70,6 +71,14 @@ app.get('/api/ping', (_req, res) => {
     res.json({ message: 'pong' });
 });
 
+// Room management routes
+const roomRoutes = require('./routes/roomRoutes');
+app.use('/api/rooms', roomRoutes);
+
+// User & leaderboard routes
+const userRoutes = require('./routes/userRoutes');
+app.use('/api', userRoutes);
+
 // ──────────────────────────────────────────────────────────────
 // 6. Socket.io Setup
 // ──────────────────────────────────────────────────────────────
@@ -113,6 +122,8 @@ app.use((err, _req, res, _next) => {
 // ──────────────────────────────────────────────────────────────
 // 8. Start Server
 // ──────────────────────────────────────────────────────────────
-server.listen(PORT, () => {
+server.listen(PORT, async () => {
+    // Ensure all JSON data files exist in /data
+    await initializeFiles();
     console.log(`Server running on http://localhost:${PORT}`);
 });
