@@ -1,53 +1,41 @@
-import React from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import React, { Suspense, lazy } from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { UserProvider, useUser } from './context/UserContext';
 import { GameProvider } from './context/GameContext';
-import { UserProvider } from './context/UserContext';
+import ErrorBoundary from './components/shared/ErrorBoundary';
+import Header from './components/shared/Header';
 
-// Simple Error Boundary component
-class ErrorBoundary extends React.Component {
-    constructor(props) {
-        super(props);
-        this.state = { hasError: false };
-    }
+// Lazy load pages for performance
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+const HomePage = lazy(() => import('./pages/HomePage'));
+const ScribbleLobbyPage = lazy(() => import('./pages/ScribbleLobbyPage'));
+const ScribbleGamePage = lazy(() => import('./pages/ScribbleGamePage'));
+const CharadesLobbyPage = lazy(() => import('./pages/CharadesLobbyPage'));
+const CharadesGamePage = lazy(() => import('./pages/CharadesGamePage'));
+const LeaderboardPage = lazy(() => import('./pages/LeaderboardPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
-    static getDerivedStateFromError() {
-        return { hasError: true };
-    }
+// A simple global notification container (placeholder)
+const NotificationContainer = () => (
+    <div id="notification-root" className="fixed bottom-4 right-4 z-50 flex flex-col gap-2"></div>
+);
 
-    componentDidCatch(error, errorInfo) {
-        console.error("ErrorBoundary caught an error:", error, errorInfo);
-    }
-
-    render() {
-        if (this.state.hasError) {
-            return (
-                <div className="min-h-screen flex items-center justify-center bg-gray-50 text-gray-900">
-                    <div className="text-center p-8 bg-white rounded-lg shadow-xl max-w-md w-full">
-                        <h1 className="text-3xl font-bold text-red-500 mb-4">Oops!</h1>
-                        <p className="text-lg mb-6">Something went wrong.</p>
-                        <button
-                            onClick={() => window.location.reload()}
-                            className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded transition duration-200"
-                        >
-                            Refresh Page
-                        </button>
-                    </div>
-                </div>
-            );
-        }
-        return this.props.children;
-    }
-}
-
-// Placeholder for Home Page
-const HomePlaceholder = () => (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-        <div className="text-center">
-            <h1 className="text-5xl font-extrabold text-blue-600 mb-4">Gaming Platform</h1>
-            <p className="text-xl text-gray-600">Scribble & Dumb Charades</p>
-        </div>
+// Fallback loader for suspense
+const GlobalLoader = () => (
+    <div className="min-h-screen bg-gray-950 flex items-center justify-center text-indigo-400 font-bold tracking-widest uppercase animate-pulse">
+        Loading Area...
     </div>
 );
+
+// ──────────────────────────────────────────────────────────────
+// Protected Route Wrapper
+// ──────────────────────────────────────────────────────────────
+const ProtectedRoute = ({ children }) => {
+    const { user, loading } = useUser();
+    if (loading) return <GlobalLoader />;
+    if (!user) return <Navigate to="/login" replace />;
+    return children;
+};
 
 function App() {
     return (
@@ -55,11 +43,39 @@ function App() {
             <UserProvider>
                 <GameProvider>
                     <BrowserRouter>
-                        <Routes>
-                            {/* Add main routes here */}
-                            <Route path="/" element={<HomePlaceholder />} />
-                            <Route path="*" element={<div className="p-10 text-center text-2xl text-red-500">404 - Not Found</div>} />
-                        </Routes>
+
+                        {/* Navigation Header */}
+                        <Header />
+
+                        {/* Main Application Routes */}
+                        <main className="flex flex-col min-h-screen pt-20"> {/* pt-20 offsets the fixed height of the header */}
+                            <Suspense fallback={<GlobalLoader />}>
+                                <Routes>
+                                    {/* Public Route */}
+                                    <Route path="/login" element={<LoginPage />} />
+
+                                    {/* Protected Routes */}
+                                    <Route path="/" element={<ProtectedRoute><HomePage /></ProtectedRoute>} />
+
+                                    {/* Scribble Routes */}
+                                    <Route path="/scribble/lobby" element={<ProtectedRoute><ScribbleLobbyPage /></ProtectedRoute>} />
+                                    <Route path="/scribble/game/:roomId" element={<ProtectedRoute><ScribbleGamePage /></ProtectedRoute>} />
+
+                                    {/* Charades Routes */}
+                                    <Route path="/charades/lobby" element={<ProtectedRoute><CharadesLobbyPage /></ProtectedRoute>} />
+                                    <Route path="/charades/game/:roomId" element={<ProtectedRoute><CharadesGamePage /></ProtectedRoute>} />
+
+                                    {/* Shared/Global Pages */}
+                                    <Route path="/leaderboard" element={<ProtectedRoute><LeaderboardPage /></ProtectedRoute>} />
+
+                                    {/* 404 Catch-All */}
+                                    <Route path="*" element={<NotFoundPage />} />
+                                </Routes>
+                            </Suspense>
+                        </main>
+
+                        <NotificationContainer />
+
                     </BrowserRouter>
                 </GameProvider>
             </UserProvider>

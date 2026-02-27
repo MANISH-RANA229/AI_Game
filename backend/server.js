@@ -26,7 +26,7 @@ const PORT = process.env.PORT || 5000;
 // 2. CORS Configuration
 // ──────────────────────────────────────────────────────────────
 const corsOptions = {
-    origin: 'http://localhost:3000',
+    origin: ['http://localhost:3000', 'http://localhost:5173', 'http://127.0.0.1:5173', 'http://127.0.0.1:3000'],
     credentials: true,
 };
 
@@ -78,6 +78,10 @@ app.use('/api/rooms', roomRoutes);
 // User & leaderboard routes
 const userRoutes = require('./routes/userRoutes');
 app.use('/api', userRoutes);
+
+// Authentication routes
+const authRoutes = require('./routes/authRoutes');
+app.use('/api/auth', authRoutes);
 
 // ──────────────────────────────────────────────────────────────
 // 6. Socket.io Setup

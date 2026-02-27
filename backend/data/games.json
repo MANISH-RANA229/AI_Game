@@ -1,1 +1,43 @@
-{}
+{
+  "g1": {
+    "gameId": "g1",
+    "roomId": "r1",
+    "drawingTime": 60,
+    "roundStartTime": 1772215386564,
+    "isWordSelected": true,
+    "wordSelected": "Pizza",
+    "guessOrder": [
+      "u1"
+    ],
+    "roundScores": {
+      "u1": 75
+    },
+    "players": [
+      "u1",
+      "u2"
+    ]
+  },
+  "g2": {
+    "gameId": "g2",
+    "roomId": "r2",
+    "timerDuration": 90,
+    "roundStartTime": 1772215565528,
+    "isMovieSelected": true,
+    "movieSelected": {
+      "movie": "The Grand Budapest Hotel",
+      "difficulty": "hard"
+    },
+    "correctGuessOrder": [
+      "u_prev",
+      "u1"
+    ],
+    "roundScores": {
+      "u1": 145
+    },
+    "players": [
+      "u1",
+      "u2",
+      "u_prev"
+    ]
+  }
+}

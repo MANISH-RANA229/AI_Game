@@ -17,6 +17,7 @@ const {
 } = require('../utils/fileStorage');
 
 const { updateUserStats } = require('../controllers/userController');
+const jwt = require('jsonwebtoken');
 
 const ROOMS_FILE = 'rooms';
 const GAMES_FILE = 'games';
@@ -62,8 +63,25 @@ const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
 // ──────────────────────────────────────────────────────────────
 
 module.exports = (io) => {
+    // ──────────────────────────────────────────────────────────────
+    // Authentication Middleware
+    // ──────────────────────────────────────────────────────────────
+    io.use((socket, next) => {
+        const token = socket.handshake.auth?.token;
+        if (!token) return next(new Error('Authentication error: No token provided'));
+
+        try {
+            const decoded = jwt.verify(token, process.env.JWT_SECRET || 'fallback_secret_key_123');
+            socket.user = decoded;
+            next();
+        } catch (err) {
+            console.error('[gameSocket] Auth error:', err.message);
+            next(new Error('Authentication error: Invalid or expired token'));
+        }
+    });
+
     io.on('connection', (socket) => {
-        console.log(`⚡ Socket connected: ${socket.id}`);
+        console.log(`⚡ Socket connected: ${socket.id} (Auth: ${socket.user.username})`);
 
         // ========================================================
         // CONNECTION EVENTS
@@ -71,14 +89,17 @@ module.exports = (io) => {
 
         /**
          * 'user-connected'
-         * Client sends this right after connecting to identify itself.
-         * Data: { userId, username }
+         * Client sends this right after connecting.
+         * Data: We ignore client data for identity and use socket.user from JWT.
          */
-        socket.on('user-connected', (data) => {
+        socket.on('user-connected', () => {
             try {
-                const { userId, username } = data;
+                // Trust the decoded JWT instead of strictly client input
+                const userId = socket.user.userId;
+                const username = socket.user.username;
+
                 connectedUsers.set(socket.id, { userId, username, roomId: null });
-                console.log(`👤 User connected: ${username} (${userId})`);
+                console.log(`👤 User connected: ${username} (${userId}) mapped to socket ${socket.id}`);
 
                 // Let everyone know a new user is online
                 io.emit('user-connected', {

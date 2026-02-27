@@ -1,1 +1,53 @@
-{}
+{
+  "user_player1": {
+    "userId": "user_player1",
+    "username": "ProPlayer",
+    "email": "player1@gaming.com",
+    "totalGamesPlayed": 5,
+    "totalPoints": 1250,
+    "createdAt": "2026-02-27T18:16:35.694Z",
+    "password": "$2b$10$HTvnB/A2Muk6UnMLmqmLPeyaKBqZj0FdneGAvrBTX.kO4UuCdOO8W",
+    "stats": {
+      "scribbleGames": 0,
+      "scribbleWins": 0,
+      "scribblePoints": 0,
+      "charadesGames": 0,
+      "charadesWins": 0,
+      "charadesPoints": 0
+    }
+  },
+  "user_player2": {
+    "userId": "user_player2",
+    "username": "NoobGamer",
+    "email": "player2@gaming.com",
+    "totalGamesPlayed": 2,
+    "totalPoints": 400,
+    "createdAt": "2026-02-27T18:16:35.695Z",
+    "password": "$2b$10$HTvnB/A2Muk6UnMLmqmLPeyaKBqZj0FdneGAvrBTX.kO4UuCdOO8W",
+    "stats": {
+      "scribbleGames": 0,
+      "scribbleWins": 0,
+      "scribblePoints": 0,
+      "charadesGames": 0,
+      "charadesWins": 0,
+      "charadesPoints": 0
+    }
+  },
+  "user_9c709c8818b2": {
+    "userId": "user_9c709c8818b2",
+    "username": "Load Player 1",
+    "email": "guest_1772216574962@guest.com",
+    "totalGamesPlayed": 0,
+    "totalPoints": 0,
+    "averageScore": 0,
+    "createdAt": "2026-02-27T18:22:54.965Z",
+    "stats": {
+      "scribbleGames": 0,
+      "scribbleWins": 0,
+      "scribblePoints": 0,
+      "charadesGames": 0,
+      "charadesWins": 0,
+      "charadesPoints": 0
+    }
+  }
+}
