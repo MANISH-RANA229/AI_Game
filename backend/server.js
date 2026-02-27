@@ -86,15 +86,8 @@ const io = new Server(server, {
     cors: corsOptions,
 });
 
-// Handle socket connections
-io.on('connection', (socket) => {
-    console.log(`⚡ User connected: ${socket.id}`);
-
-    // Handle disconnection
-    socket.on('disconnect', (reason) => {
-        console.log(`🔌 User disconnected: ${socket.id} — reason: ${reason}`);
-    });
-});
+// Delegate all socket events to the gameSocket module
+require('./sockets/gameSocket')(io);
 
 // ──────────────────────────────────────────────────────────────
 // 7. Error Handling Middleware (must be registered last)
